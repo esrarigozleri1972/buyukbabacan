@@ -46,17 +46,17 @@ def kanal_uyesi_mi(user_id):
 def kanal_zorunlu_markup():
     markup = types.InlineKeyboardMarkup(row_width=1)
     markup.add(
-        types.InlineKeyboardButton("📢 Kanala Katıl (@yucetanrim1972)", url=ZORUNLU_KANAL_URL),
-        types.InlineKeyboardButton("✅ Katıldım, Kontrol Et", callback_data="kanal_kontrol")
+        types.InlineKeyboardButton("Kanala Katil (@yucetanrim1972)", url=ZORUNLU_KANAL_URL),
+        types.InlineKeyboardButton("Katildim, Kontrol Et", callback_data="kanal_kontrol")
     )
     return markup
 
 
 def kanal_uyarisi_gonder(chat_id, message_id=None):
     metin = (
-        "🔒 <b>Botu kullanabilmek için kanalımıza abone olmalısınız!</b>\n\n"
-        f"👉 Kanal: <b>@{ZORUNLU_KANAL_USERNAME}</b>\n"
-        "Katıldıktan sonra <b>✅ Katıldım, Kontrol Et</b> butonuna basın."
+        "<b>Botu kullanabilmek icin kanalimiza abone olmalisiniz!</b>\n\n"
+        f"Kanal: <b>@{ZORUNLU_KANAL_USERNAME}</b>\n"
+        "Katildiktan sonra <b>Katildim, Kontrol Et</b> butonuna basin."
     )
     if message_id:
         try:
@@ -71,18 +71,18 @@ def kanal_uyarisi_gonder(chat_id, message_id=None):
 def ana_menu_markup():
     markup = types.InlineKeyboardMarkup(row_width=2)
     butonlar = [
-        types.InlineKeyboardButton("🔍 TC", callback_data="menu_tc"),
-        types.InlineKeyboardButton("⭐ TC PRO", callback_data="menu_tcpro"),
-        types.InlineKeyboardButton("📝 AD SOYAD", callback_data="menu_adsoyad"),
-        types.InlineKeyboardButton("👨‍👩‍👧‍👦 AİLE", callback_data="menu_aile"),
-        types.InlineKeyboardButton("⭐ AİLE PRO", callback_data="menu_ailepro"),
-        types.InlineKeyboardButton("🌳 SÜLALE", callback_data="menu_sulale"),
-        types.InlineKeyboardButton("📱 TC -> GSM", callback_data="menu_tcgsm"),
-        types.InlineKeyboardButton("📞 GSM -> TC", callback_data="menu_gsmtc"),
-        types.InlineKeyboardButton("🎓 E-OKUL", callback_data="menu_eokul"),
-        types.InlineKeyboardButton("🏠 ADRES", callback_data="menu_adres"),
-        types.InlineKeyboardButton("📄 TAPU", callback_data="menu_tapu"),
-        types.InlineKeyboardButton("🗺️ ADA PARSEL", callback_data="menu_adaparsel")
+        types.InlineKeyboardButton("TC", callback_data="menu_tc"),
+        types.InlineKeyboardButton("TC PRO", callback_data="menu_tcpro"),
+        types.InlineKeyboardButton("AD SOYAD", callback_data="menu_adsoyad"),
+        types.InlineKeyboardButton("AILE", callback_data="menu_aile"),
+        types.InlineKeyboardButton("AILE PRO", callback_data="menu_ailepro"),
+        types.InlineKeyboardButton("SULALE", callback_data="menu_sulale"),
+        types.InlineKeyboardButton("TC -> GSM", callback_data="menu_tcgsm"),
+        types.InlineKeyboardButton("GSM -> TC", callback_data="menu_gsmtc"),
+        types.InlineKeyboardButton("E-OKUL", callback_data="menu_eokul"),
+        types.InlineKeyboardButton("ADRES", callback_data="menu_adres"),
+        types.InlineKeyboardButton("TAPU", callback_data="menu_tapu"),
+        types.InlineKeyboardButton("ADA PARSEL", callback_data="menu_adaparsel")
     ]
     markup.add(*butonlar)
     return markup
@@ -90,7 +90,7 @@ def ana_menu_markup():
 
 def iptal_markup():
     markup = types.InlineKeyboardMarkup()
-    markup.add(types.InlineKeyboardButton("❌ İPTAL", callback_data="iptal"))
+    markup.add(types.InlineKeyboardButton("IPTAL", callback_data="iptal"))
     return markup
 
 
@@ -109,22 +109,22 @@ def guvenli_duzenle(chat_id, message_id, text, reply_markup=None):
 def callback_kanal_kontrol(call):
     user_id = call.from_user.id
     if user_id in engellenenler:
-        bot.answer_callback_query(call.id, "Botu kullanmanız engellenmiştir.", show_alert=True)
+        bot.answer_callback_query(call.id, "Botu kullanmaniz engellenmistir.", show_alert=True)
         return
 
     if kanal_uyesi_mi(user_id):
-        bot.answer_callback_query(call.id, "✅ Abonelik doğrulandı!")
-        yeni_id = guvenli_duzenle(call.message.chat.id, call.message.message_id, "✨ <b>Ana Menü (12 API Aktif):</b>", ana_menu_markup())
+        bot.answer_callback_query(call.id, "Abonelik dogrulandi!")
+        yeni_id = guvenli_duzenle(call.message.chat.id, call.message.message_id, "<b>Ana Menu (12 API Aktif):</b>", ana_menu_markup())
         kullanici_verileri[user_id] = {"aktif_mesaj_id": yeni_id}
     else:
-        bot.answer_callback_query(call.id, "❌ Henüz kanala katılmadınız!", show_alert=True)
+        bot.answer_callback_query(call.id, "Henuz kanala katilmadiniz!", show_alert=True)
 
 
 @bot.message_handler(commands=['start'])
 def send_start(message):
     user_id = message.from_user.id
     if user_id in engellenenler:
-        bot.reply_to(message, "❌ Botu kullanmanız engellenmiştir.")
+        bot.reply_to(message, "Botu kullanmaniz engellenmistir.")
         return
 
     try:
@@ -137,24 +137,24 @@ def send_start(message):
         kullanici_verileri[user_id] = {"aktif_mesaj_id": sent_id}
         return
 
-    sent = bot.send_message(message.chat.id, "✨ <b>Ana Menü (12 API Aktif):</b>", reply_markup=ana_menu_markup(), parse_mode="HTML")
+    sent = bot.send_message(message.chat.id, "<b>Ana Menu (12 API Aktif):</b>", reply_markup=ana_menu_markup(), parse_mode="HTML")
     kullanici_verileri[user_id] = {"aktif_mesaj_id": sent.message_id}
 
 
 @bot.message_handler(commands=['admin'])
 def admin_paneli(message):
     if message.from_user.id != ADMIN_ID:
-        bot.reply_to(message, "❌ Bu komutu kullanmaya yetkiniz yok.")
+        bot.reply_to(message, "Bu komutu kullanmaya yetkiniz yok.")
         return
 
     markup = types.InlineKeyboardMarkup(row_width=1)
     markup.add(
-        types.InlineKeyboardButton("🚫 Kullanıcı Engelle", callback_data="admin_ban"),
-        types.InlineKeyboardButton("✅ Engel Kaldır", callback_data="admin_unban"),
-        types.InlineKeyboardButton("📊 Engellenenler Listesi", callback_data="admin_list"),
-        types.InlineKeyboardButton("❌ Paneli Kapat", callback_data="iptal")
+        types.InlineKeyboardButton("Kullanici Engelle", callback_data="admin_ban"),
+        types.InlineKeyboardButton("Engel Kaldir", callback_data="admin_unban"),
+        types.InlineKeyboardButton("Engellenenler Listesi", callback_data="admin_list"),
+        types.InlineKeyboardButton("Paneli Kapat", callback_data="iptal")
     )
-    bot.send_message(message.chat.id, "👑 <b>Admin Paneline Hoş Geldiniz</b>\n\nLütfen bir işlem seçin:", reply_markup=markup, parse_mode="HTML")
+    bot.send_message(message.chat.id, "<b>Admin Paneline Hos Geldiniz</b>\n\nLutfen bir islem secin:", reply_markup=markup, parse_mode="HTML")
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("admin_"))
@@ -167,16 +167,16 @@ def admin_islem(call):
     chat_id = call.message.chat.id
 
     if action == "ban":
-        msg = bot.send_message(chat_id, "✏️ Engellemek istediğiniz kullanıcının <b>ID</b> numarasını yazın:", parse_mode="HTML")
+        msg = bot.send_message(chat_id, "Engellemek istediginiz kullanicinin <b>ID</b> numarasini yazin:", parse_mode="HTML")
         bot.register_next_step_handler(msg, ban_uygula)
     elif action == "unban":
-        msg = bot.send_message(chat_id, "✏️ Engelini kaldırmak istediğiniz kullanıcının <b>ID</b> numarasını yazın:", parse_mode="HTML")
+        msg = bot.send_message(chat_id, "Engelini kaldirmak istediginiz kullanicinin <b>ID</b> numarasini yazin:", parse_mode="HTML")
         bot.register_next_step_handler(msg, unban_uygula)
     elif action == "list":
         if not engellenenler:
             bot.answer_callback_query(call.id, "Engellenen kimse yok.", show_alert=True)
         else:
-            txt = "🚫 <b>Engellenen Kullanıcılar:</b>\n" + "\n".join([f"• <code>{uid}</code>" for uid in engellenenler])
+            txt = "<b>Engellenen Kullanicilar:</b>\n" + "\n".join([f"- <code>{uid}</code>" for uid in engellenenler])
             bot.send_message(chat_id, txt, parse_mode="HTML")
     bot.answer_callback_query(call.id)
 
@@ -187,9 +187,9 @@ def ban_uygula(message):
     try:
         uid = int(message.text.strip())
         engellenenler.add(uid)
-        bot.reply_to(message, f"✅ <code>{uid}</code> ID'li kullanıcı engellendi.", parse_mode="HTML")
+        bot.reply_to(message, f"<code>{uid}</code> ID'li kullanici engellendi.", parse_mode="HTML")
     except Exception:
-        bot.reply_to(message, "❌ Geçersiz ID.")
+        bot.reply_to(message, "Gecersiz ID.")
 
 
 def unban_uygula(message):
@@ -199,18 +199,18 @@ def unban_uygula(message):
         uid = int(message.text.strip())
         if uid in engellenenler:
             engellenenler.remove(uid)
-            bot.reply_to(message, f"✅ <code>{uid}</code> ID'li kullanıcının engeli kaldırıldı.", parse_mode="HTML")
+            bot.reply_to(message, f"<code>{uid}</code> ID'li kullanicinin engeli kaldirildi.", parse_mode="HTML")
         else:
-            bot.reply_to(message, "⚠️ Bu kullanıcı zaten engelli değil.")
+            bot.reply_to(message, "Bu kullanici zaten engelli degil.")
     except Exception:
-        bot.reply_to(message, "❌ Geçersiz ID.")
+        bot.reply_to(message, "Gecersiz ID.")
 
 
 @bot.callback_query_handler(func=lambda call: call.data == "iptal")
 def callback_iptal(call):
     user_id = call.from_user.id
     if not kanal_uyesi_mi(user_id):
-        bot.answer_callback_query(call.id, "❌ Önce kanala katılmalısınız!", show_alert=True)
+        bot.answer_callback_query(call.id, "Once kanala katilmalisiniz!", show_alert=True)
         kanal_uyarisi_gonder(call.message.chat.id, call.message.message_id)
         return
 
@@ -218,8 +218,8 @@ def callback_iptal(call):
         for k in ["islem", "ad", "soyad", "il"]:
             kullanici_verileri[user_id].pop(k, None)
     bot.clear_step_handler_by_chat_id(call.message.chat.id)
-    bot.answer_callback_query(call.id, "❌ İşlem iptal edildi.")
-    yeni_id = guvenli_duzenle(call.message.chat.id, call.message.message_id, "✨ <b>Ana Menü (12 API Aktif):</b>", ana_menu_markup())
+    bot.answer_callback_query(call.id, "Islem iptal edildi.")
+    yeni_id = guvenli_duzenle(call.message.chat.id, call.message.message_id, "<b>Ana Menu (12 API Aktif):</b>", ana_menu_markup())
     kullanici_verileri.setdefault(user_id, {})["aktif_mesaj_id"] = yeni_id
 
 
@@ -227,11 +227,11 @@ def callback_iptal(call):
 def callback_menu(call):
     user_id = call.from_user.id
     if user_id in engellenenler:
-        bot.answer_callback_query(call.id, "Botu kullanmanız engellenmiştir.", show_alert=True)
+        bot.answer_callback_query(call.id, "Botu kullanmaniz engellenmistir.", show_alert=True)
         return
 
     if not kanal_uyesi_mi(user_id):
-        bot.answer_callback_query(call.id, "❌ Önce @yucetanrim1972 kanalına katılın!", show_alert=True)
+        bot.answer_callback_query(call.id, "Once @yucetanrim1972 kanalina katilin!", show_alert=True)
         kanal_uyarisi_gonder(call.message.chat.id, call.message.message_id)
         return
 
@@ -246,16 +246,16 @@ def callback_menu(call):
     }
 
     if islem == "adsoyad":
-        guvenli_duzenle(chat_id, msg_id, "✏️ Lütfen <b>AD</b> giriniz (Örn: ROKET):", iptal_markup())
+        guvenli_duzenle(chat_id, msg_id, "Lutfen <b>AD</b> giriniz (Ornek: ROKET):", iptal_markup())
         bot.register_next_step_handler_by_chat_id(chat_id, ad_girildi)
     elif islem == "gsmtc":
-        guvenli_duzenle(chat_id, msg_id, "✏️ Lütfen <b>GSM</b> numarası giriniz (Örn: 5550000000):", iptal_markup())
+        guvenli_duzenle(chat_id, msg_id, "Lutfen <b>GSM</b> numarasi giriniz (Ornek: 5550000000):", iptal_markup())
         bot.register_next_step_handler_by_chat_id(chat_id, gsm_girildi)
     elif islem == "adaparsel":
-        guvenli_duzenle(chat_id, msg_id, "✏️ Lütfen <b>İL</b> giriniz (Örn: İSTANBUL):", iptal_markup())
+        guvenli_duzenle(chat_id, msg_id, "Lutfen <b>IL</b> giriniz (Ornek: ISTANBUL):", iptal_markup())
         bot.register_next_step_handler_by_chat_id(chat_id, adaparsel_il_girildi)
     else:
-        guvenli_duzenle(chat_id, msg_id, "✏️ Lütfen <b>TC Kimlik Numarası</b> giriniz:", iptal_markup())
+        guvenli_duzenle(chat_id, msg_id, "Lutfen <b>TC Kimlik Numarasi</b> giriniz:", iptal_markup())
         bot.register_next_step_handler_by_chat_id(chat_id, tc_girildi)
 
     bot.answer_callback_query(call.id)
@@ -280,7 +280,7 @@ def ad_girildi(message):
 
     kullanici_verileri[user_id]["ad"] = ad
     msg_id = kullanici_verileri[user_id].get("aktif_mesaj_id")
-    guvenli_duzenle(chat_id, msg_id, f"✏️ <b>{html.escape(ad)}</b> için <b>SOYAD</b> giriniz (Örn: ATAR):", iptal_markup())
+    guvenli_duzenle(chat_id, msg_id, f"<b>{html.escape(ad)}</b> icin <b>SOYAD</b> giriniz (Ornek: ATAR):", iptal_markup())
     bot.register_next_step_handler_by_chat_id(chat_id, adsoyad_soyad_girildi)
 
 
@@ -348,7 +348,7 @@ def adaparsel_il_girildi(message):
 
     kullanici_verileri[user_id]["il"] = il
     msg_id = kullanici_verileri[user_id].get("aktif_mesaj_id")
-    guvenli_duzenle(chat_id, msg_id, f"✏️ <b>{html.escape(il)}</b> için <b>İLÇE</b> giriniz (Örn: KADIKÖY):", iptal_markup())
+    guvenli_duzenle(chat_id, msg_id, f"<b>{html.escape(il)}</b> icin <b>ILCE</b> giriniz (Ornek: KADIKOY):", iptal_markup())
     bot.register_next_step_handler_by_chat_id(chat_id, adaparsel_ilce_girildi)
 
 
@@ -431,7 +431,7 @@ def api_sorgu_calistir(chat_id, url, user_id):
     msg_id = kullanici_verileri.get(user_id, {}).get("aktif_mesaj_id")
     if msg_id:
         try:
-            bot.edit_message_text("🔍 Aranıyor, lütfen bekleyin...", chat_id, msg_id)
+            bot.edit_message_text("Araniyor, lutfen bekleyin...", chat_id, msg_id)
         except Exception:
             pass
 
@@ -466,8 +466,8 @@ def api_sorgu_calistir(chat_id, url, user_id):
 
             if not gercek_veriler:
                 markup = types.InlineKeyboardMarkup()
-                markup.add(types.InlineKeyboardButton("🔙 Ana Menü", callback_data="iptal"))
-                yeni_id = guvenli_duzenle(chat_id, msg_id, "❌ Kayıt bulunamadı.", markup)
+                markup.add(types.InlineKeyboardButton("Ana Menu", callback_data="iptal"))
+                yeni_id = guvenli_duzenle(chat_id, msg_id, "Kayit bulunamadi.", markup)
                 kullanici_verileri[user_id]["aktif_mesaj_id"] = yeni_id
                 return
 
@@ -484,17 +484,17 @@ def api_sorgu_calistir(chat_id, url, user_id):
                             v_str = "YOK"
                         else:
                             v_str = str(v)
-                        metin += f"├─ {html.escape(str(k).upper())}: {html.escape(v_str)}\n"
-                    metin += "├─ DEVELOPER: @lanetliymis\n└─ VERSION: 4.0"
+                        metin += f"|- {html.escape(str(k).upper())}: {html.escape(v_str)}\n"
+                    metin += "|- DEVELOPER: @lanetliymis\n`- VERSION: 4.0"
                     if metin.strip():
                         formatted_results.append(metin.strip())
                 else:
-                    formatted_results.append(f"├─ SONUÇ: {html.escape(str(kayit))}\n├─ DEVELOPER: @lanetliymis\n└─ VERSION: 4.0")
+                    formatted_results.append(f"|- SONUC: {html.escape(str(kayit))}\n|- DEVELOPER: @lanetliymis\n`- VERSION: 4.0")
 
             if not formatted_results:
                 markup = types.InlineKeyboardMarkup()
-                markup.add(types.InlineKeyboardButton("🔙 Ana Menü", callback_data="iptal"))
-                yeni_id = guvenli_duzenle(chat_id, msg_id, "❌ Kayıt bulunamadı.", markup)
+                markup.add(types.InlineKeyboardButton("Ana Menu", callback_data="iptal"))
+                yeni_id = guvenli_duzenle(chat_id, msg_id, "Kayit bulunamadi.", markup)
                 kullanici_verileri[user_id]["aktif_mesaj_id"] = yeni_id
                 return
 
@@ -502,10 +502,10 @@ def api_sorgu_calistir(chat_id, url, user_id):
             kullanici_verileri[user_id]["aktif_sayfa"] = 0
             sonuclari_goster(chat_id, msg_id, user_id)
         else:
-            yeni_id = guvenli_duzenle(chat_id, msg_id, f"❌ Sunucu Hatası (Kod: {yanit.status_code})", iptal_markup())
+            yeni_id = guvenli_duzenle(chat_id, msg_id, f"Sunucu Hatasi (Kod: {yanit.status_code})", iptal_markup())
             kullanici_verileri[user_id]["aktif_mesaj_id"] = yeni_id
     except Exception as e:
-        yeni_id = guvenli_duzenle(chat_id, msg_id, f"⚠️ Bağlantı Hatası: {html.escape(str(e))}", iptal_markup())
+        yeni_id = guvenli_duzenle(chat_id, msg_id, f"Baglanti Hatasi: {html.escape(str(e))}", iptal_markup())
         kullanici_verileri[user_id]["aktif_mesaj_id"] = yeni_id
 
 
@@ -519,4 +519,9 @@ def sonuclari_goster(chat_id, message_id, user_id):
         return
 
     sonuc_metni = sonuclar[sayfa]
-    baslik = f"📄 Sonuçlar — Sayfa {sayfa + 1}/{toplam} (1 kayıt)\n\n👤 KİŞİ #{sayfa +
+    baslik = f"Sonuclar - Sayfa {sayfa + 1}/{toplam} (1 kayit)\n\nKISI #{sayfa + 1}\n{sonuc_metni}"
+
+    markup = types.InlineKeyboardMarkup(row_width=2)
+    gecis_butonlari = []
+    if sayfa > 0:
+        gecis_butonlari.app
