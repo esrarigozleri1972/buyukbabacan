@@ -4,16 +4,17 @@ from telebot import apihelper
 import requests
 from urllib.parse import quote
 import html
+import os
 import io
 
-TOKEN = "8968096720:AAHLtf1sEJMreXWJRf2tOChaCGeg_yiM5A8"
-ADMIN_ID = 1209910370341224450
+TOKEN = os.getenv("BOT_TOKEN", "8968096720:AAHLtf1sEJMreXWJRf2tOChaCGeg_yiM5A8")
+ADMIN_ID = int(os.getenv("ADMIN_ID", "1209910370341224450"))
 
 ZORUNLU_KANAL_USERNAME = "yucetanrim1972"
 ZORUNLU_KANAL_CHAT = f"@{ZORUNLU_KANAL_USERNAME}"
 ZORUNLU_KANAL_URL = f"https://t.me/{ZORUNLU_KANAL_USERNAME}"
 
-PROXY_URL = None
+PROXY_URL = os.getenv("PROXY_URL") or None
 
 if PROXY_URL:
     apihelper.proxy = {
@@ -29,6 +30,8 @@ REQUESTS_PROXIES = {
 bot = telebot.TeleBot(TOKEN)
 engellenenler = set()
 kullanici_verileri = {}
+HTTP_HEADERS = {"User-Agent": "Mozilla/5.0"}
+
 
 def kanal_uyesi_mi(user_id):
     if user_id == ADMIN_ID:
@@ -39,6 +42,7 @@ def kanal_uyesi_mi(user_id):
     except Exception:
         return False
 
+
 def kanal_zorunlu_markup():
     markup = types.InlineKeyboardMarkup(row_width=1)
     markup.add(
@@ -46,6 +50,7 @@ def kanal_zorunlu_markup():
         types.InlineKeyboardButton("✅ Katıldım, Kontrol Et", callback_data="kanal_kontrol")
     )
     return markup
+
 
 def kanal_uyarisi_gonder(chat_id, message_id=None):
     metin = (
@@ -61,6 +66,7 @@ def kanal_uyarisi_gonder(chat_id, message_id=None):
             pass
     sent = bot.send_message(chat_id, metin, reply_markup=kanal_zorunlu_markup(), parse_mode="HTML")
     return sent.message_id
+
 
 def ana_menu_markup():
     markup = types.InlineKeyboardMarkup(row_width=2)
@@ -81,10 +87,12 @@ def ana_menu_markup():
     markup.add(*butonlar)
     return markup
 
+
 def iptal_markup():
     markup = types.InlineKeyboardMarkup()
     markup.add(types.InlineKeyboardButton("❌ İPTAL", callback_data="iptal"))
     return markup
+
 
 def guvenli_duzenle(chat_id, message_id, text, reply_markup=None):
     if message_id:
@@ -95,6 +103,7 @@ def guvenli_duzenle(chat_id, message_id, text, reply_markup=None):
             pass
     sent = bot.send_message(chat_id, text, reply_markup=reply_markup, parse_mode="HTML")
     return sent.message_id
+
 
 @bot.callback_query_handler(func=lambda call: call.data == "kanal_kontrol")
 def callback_kanal_kontrol(call):
@@ -109,6 +118,7 @@ def callback_kanal_kontrol(call):
         kullanici_verileri[user_id] = {"aktif_mesaj_id": yeni_id}
     else:
         bot.answer_callback_query(call.id, "❌ Henüz kanala katılmadınız!", show_alert=True)
+
 
 @bot.message_handler(commands=['start'])
 def send_start(message):
@@ -130,6 +140,7 @@ def send_start(message):
     sent = bot.send_message(message.chat.id, "✨ <b>Ana Menü (12 API Aktif):</b>", reply_markup=ana_menu_markup(), parse_mode="HTML")
     kullanici_verileri[user_id] = {"aktif_mesaj_id": sent.message_id}
 
+
 @bot.message_handler(commands=['admin'])
 def admin_paneli(message):
     if message.from_user.id != ADMIN_ID:
@@ -144,6 +155,7 @@ def admin_paneli(message):
         types.InlineKeyboardButton("❌ Paneli Kapat", callback_data="iptal")
     )
     bot.send_message(message.chat.id, "👑 <b>Admin Paneline Hoş Geldiniz</b>\n\nLütfen bir işlem seçin:", reply_markup=markup, parse_mode="HTML")
+
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("admin_"))
 def admin_islem(call):
@@ -168,6 +180,7 @@ def admin_islem(call):
             bot.send_message(chat_id, txt, parse_mode="HTML")
     bot.answer_callback_query(call.id)
 
+
 def ban_uygula(message):
     if message.from_user.id != ADMIN_ID:
         return
@@ -177,6 +190,7 @@ def ban_uygula(message):
         bot.reply_to(message, f"✅ <code>{uid}</code> ID'li kullanıcı engellendi.", parse_mode="HTML")
     except Exception:
         bot.reply_to(message, "❌ Geçersiz ID.")
+
 
 def unban_uygula(message):
     if message.from_user.id != ADMIN_ID:
@@ -190,6 +204,7 @@ def unban_uygula(message):
             bot.reply_to(message, "⚠️ Bu kullanıcı zaten engelli değil.")
     except Exception:
         bot.reply_to(message, "❌ Geçersiz ID.")
+
 
 @bot.callback_query_handler(func=lambda call: call.data == "iptal")
 def callback_iptal(call):
@@ -206,6 +221,7 @@ def callback_iptal(call):
     bot.answer_callback_query(call.id, "❌ İşlem iptal edildi.")
     yeni_id = guvenli_duzenle(call.message.chat.id, call.message.message_id, "✨ <b>Ana Menü (12 API Aktif):</b>", ana_menu_markup())
     kullanici_verileri.setdefault(user_id, {})["aktif_mesaj_id"] = yeni_id
+
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("menu_"))
 def callback_menu(call):
@@ -244,6 +260,7 @@ def callback_menu(call):
 
     bot.answer_callback_query(call.id)
 
+
 def ad_girildi(message):
     if not message.text or message.text.startswith("/"):
         return
@@ -265,6 +282,7 @@ def ad_girildi(message):
     msg_id = kullanici_verileri[user_id].get("aktif_mesaj_id")
     guvenli_duzenle(chat_id, msg_id, f"✏️ <b>{html.escape(ad)}</b> için <b>SOYAD</b> giriniz (Örn: ATAR):", iptal_markup())
     bot.register_next_step_handler_by_chat_id(chat_id, adsoyad_soyad_girildi)
+
 
 def adsoyad_soyad_girildi(message):
     if not message.text or message.text.startswith("/"):
@@ -288,6 +306,7 @@ def adsoyad_soyad_girildi(message):
     url = f"https://api.ajaxsystems.fun/adsoyad.php?ad={ad_en}&soyad={soyad_en}"
     api_sorgu_calistir(chat_id, url, user_id)
 
+
 def gsm_girildi(message):
     if not message.text or message.text.startswith("/"):
         return
@@ -308,6 +327,7 @@ def gsm_girildi(message):
     gsm_en = quote(gsm)
     url = f"https://api.ajaxsystems.fun/gsmtc.php?gsm={gsm_en}&auth=fire"
     api_sorgu_calistir(chat_id, url, user_id)
+
 
 def adaparsel_il_girildi(message):
     if not message.text or message.text.startswith("/"):
@@ -331,6 +351,7 @@ def adaparsel_il_girildi(message):
     guvenli_duzenle(chat_id, msg_id, f"✏️ <b>{html.escape(il)}</b> için <b>İLÇE</b> giriniz (Örn: KADIKÖY):", iptal_markup())
     bot.register_next_step_handler_by_chat_id(chat_id, adaparsel_ilce_girildi)
 
+
 def adaparsel_ilce_girildi(message):
     if not message.text or message.text.startswith("/"):
         return
@@ -352,6 +373,7 @@ def adaparsel_ilce_girildi(message):
     ilce_en = quote(ilce)
     url = f"https://api.ajaxsystems.fun/adaparsel.php?il={il_en}&ilce={ilce_en}"
     api_sorgu_calistir(chat_id, url, user_id)
+
 
 def tc_girildi(message):
     if not message.text or message.text.startswith("/"):
@@ -389,6 +411,7 @@ def tc_girildi(message):
     url = f"https://api.ajaxsystems.fun/{dosya}?tc={tc_en}"
     api_sorgu_calistir(chat_id, url, user_id)
 
+
 def kayit_yok_mu(kayit):
     if not isinstance(kayit, dict):
         return False
@@ -398,6 +421,7 @@ def kayit_yok_mu(kayit):
     if kayit.get("success") is False and len(kayit) <= 2:
         return True
     return False
+
 
 def api_sorgu_calistir(chat_id, url, user_id):
     if not kanal_uyesi_mi(user_id):
@@ -412,7 +436,7 @@ def api_sorgu_calistir(chat_id, url, user_id):
             pass
 
     try:
-        yanit = requests.get(url, proxies=REQUESTS_PROXIES, timeout=20)
+        yanit = requests.get(url, headers=HTTP_HEADERS, proxies=REQUESTS_PROXIES, timeout=20)
         if yanit.status_code == 200:
             try:
                 jdata = yanit.json()
@@ -484,6 +508,7 @@ def api_sorgu_calistir(chat_id, url, user_id):
         yeni_id = guvenli_duzenle(chat_id, msg_id, f"⚠️ Bağlantı Hatası: {html.escape(str(e))}", iptal_markup())
         kullanici_verileri[user_id]["aktif_mesaj_id"] = yeni_id
 
+
 def sonuclari_goster(chat_id, message_id, user_id):
     veri = kullanici_verileri.get(user_id, {})
     sonuclar = veri.get("sonuclar", [])
@@ -494,9 +519,4 @@ def sonuclari_goster(chat_id, message_id, user_id):
         return
 
     sonuc_metni = sonuclar[sayfa]
-    baslik = f"📄 Sonuçlar — Sayfa {sayfa + 1}/{toplam} (1 kayıt)\n\n👤 KİŞİ #{sayfa + 1}\n{sonuc_metni}"
-
-    markup = types.InlineKeyboardMarkup(row_width=2)
-    gecis_butonlari = []
-    if sayfa > 0:
-        gecis_butonlari.append(types.InlineKeyboardButton("◀️ Ö
+    baslik = f"📄 Sonuçlar — Sayfa {sayfa + 1}/{toplam} (1 kayıt)\n\n👤 KİŞİ #{sayfa +
