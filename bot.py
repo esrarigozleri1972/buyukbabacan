@@ -583,4 +583,4 @@ def callback_txt_gonder(call):
 
 
 print("🤖 Telegram botu çalışıyor...")
-bot.infinity_polling(timeout=40, long_polling_timeout=40,)
+bot.infinity_polling(timeout=25, long_polling_timeout=25,)
