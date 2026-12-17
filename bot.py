@@ -8,7 +8,7 @@ import os
 import io
 
 TOKEN = os.getenv("BOT_TOKEN", "8968096720:AAHLtf1sEJMreXWJRf2tOChaCGeg_yiM5A8")
-ADMIN_ID = int(os.getenv("ADMIN_ID", "1209910370341224450"))
+ADMIN_ID = int(os.getenv("ADMIN_ID", "8770418133"))
 
 ZORUNLU_KANAL_USERNAME = "yucetanrim1972"
 ZORUNLU_KANAL_CHAT = f"@{ZORUNLU_KANAL_USERNAME}"
